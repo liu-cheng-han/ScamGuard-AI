@@ -1,13 +1,14 @@
 """
 ScamGuard AI - 防詐守門員
-2027 Coding 101 全國軟體創作競賽｜Securify 團隊
-
-三層微服務架構（對應簡報第 7 頁）：
-  第一層：LINE Bot Webhook 接入層
-  第二層：FastAPI 非同步安全層（個資遮罩 + 安全轉址）
-  第三層：三軌平行查核與評分（165黑名單 / WHOIS / Gemini）
+LINE 官方 Webhook 接入、簽章驗證與非同步分析管線。
 """
-from fastapi import FastAPI, BackgroundTasks
+import base64
+import hashlib
+import hmac
+import json
+import os
+
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.blacklist import check_165_blacklist
@@ -18,9 +19,8 @@ from app.risk_engine import evaluate_scam_risk
 from app.line_reply import build_flex_card, reply_line
 from app.dashboard_feed import push_alert_to_family, get_recent_alerts
 
-app = FastAPI(title="ScamGuard AI", version="1.0.0")
+app = FastAPI(title="ScamGuard AI", version="1.1.0")
 
-# 家屬端 React 儀表板開發時可直接跨來源呼叫
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -29,39 +29,76 @@ app.add_middleware(
 )
 
 
+def verify_line_signature(body: bytes, signature: str | None) -> bool:
+    """使用 LINE Channel Secret 驗證原始 request body 的 HMAC-SHA256 簽章。"""
+    channel_secret = os.getenv("LINE_CHANNEL_SECRET", "")
+    if not channel_secret or not signature:
+        return False
+
+    digest = hmac.new(
+        channel_secret.encode("utf-8"),
+        body,
+        hashlib.sha256,
+    ).digest()
+    expected = base64.b64encode(digest).decode("ascii")
+    return hmac.compare_digest(expected, signature)
+
+
 @app.get("/")
 def health_check():
     return {"status": "ok", "service": "ScamGuard AI"}
 
 
 @app.post("/webhook")
-async def line_webhook(payload: dict, bg: BackgroundTasks):
+async def line_webhook(request: Request, bg: BackgroundTasks):
     """
-    步驟 1｜0.1 秒：立即回覆 accepted，避開 LINE 3 秒斷線限制。
-    實際分析交由 BackgroundTasks 非同步處理。
+    驗證 LINE 簽章後，逐筆排入背景工作。
+    LINE 可能送來多筆 events 或空 events（連線確認）。
     """
-    bg.add_task(process_scam_pipeline, payload)
-    return {"status": "accepted"}
+    body = await request.body()
+    signature = request.headers.get("x-line-signature")
+    if not verify_line_signature(body, signature):
+        raise HTTPException(status_code=401, detail="Invalid LINE signature")
+
+    try:
+        payload = json.loads(body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise HTTPException(status_code=400, detail="Invalid JSON payload")
+
+    events = payload.get("events", [])
+    if not isinstance(events, list):
+        raise HTTPException(status_code=400, detail="'events' must be an array")
+
+    queued = 0
+    for event in events:
+        if not isinstance(event, dict) or event.get("type") != "message":
+            continue
+
+        message = event.get("message") or {}
+        if message.get("type") != "text" or not message.get("text"):
+            continue
+        if not event.get("replyToken"):
+            continue
+
+        bg.add_task(process_scam_pipeline, event)
+        queued += 1
+
+    return {"status": "accepted", "queued": queued}
 
 
-async def process_scam_pipeline(payload: dict):
-    """
-    步驟 2｜0.3 秒：個資去識別化遮罩
-    步驟 3｜1.5 秒：三軌平行查核（165黑名單 / WHOIS / Gemini）
-    步驟 4｜0.5 秒：燈號與儀表板同步
-    """
-    reply_token = payload.get("replyToken", "")
-    raw_text = payload.get("text", "")
-    url = payload.get("url")
+async def process_scam_pipeline(event: dict):
+    """處理一筆 LINE message event；目前分析文字訊息。"""
+    reply_token = event.get("replyToken", "")
+    message = event.get("message") or {}
+    raw_text = message.get("text", "")
+    source = event.get("source") or {}
+    family_group_id = source.get("groupId") or source.get("roomId")
+    url = event.get("url")
 
-    # 步驟 2：個資遮罩
     masked_text = mask_pii(raw_text)
-
-    # 安全展開短網址 / 轉址（timeout=3s, verify=True, 協定白名單）
     expanded_url = safe_expand_url(url) if url else None
     check_target = expanded_url or url or masked_text
 
-    # 步驟 3：三軌平行查核
     in_165 = check_165_blacklist(check_target)
     age_days = extract_domain_age_days(expanded_url) if expanded_url else None
     ai_res = call_gemini(masked_text)
@@ -69,12 +106,11 @@ async def process_scam_pipeline(payload: dict):
     result = evaluate_scam_risk(masked_text, in_165, age_days, ai_res)
     reasons = ai_res.get("reasons", [])
 
-    # 步驟 4：回傳 Flex 卡片並同步推播家屬端
     flex_card = build_flex_card(result, reasons)
     reply_line(reply_token, flex_card)
 
     if result["light"] == "RED":
-        push_alert_to_family(payload.get("family_group_id"), result, masked_text)
+        push_alert_to_family(family_group_id, result, masked_text)
 
     return result
 
