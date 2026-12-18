@@ -3,6 +3,7 @@ ScamGuard AI - 防詐守門員
 LINE 官方 Webhook 接入、簽章驗證與非同步分析管線。
 """
 import base64
+import logging
 import hashlib
 import hmac
 import json
@@ -18,6 +19,8 @@ from app.gemini_client import call_gemini
 from app.risk_engine import evaluate_scam_risk
 from app.line_reply import build_flex_card, reply_line
 from app.dashboard_feed import push_alert_to_family, get_recent_alerts
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="ScamGuard AI", version="1.1.0")
 
@@ -95,24 +98,34 @@ async def process_scam_pipeline(event: dict):
     family_group_id = source.get("groupId") or source.get("roomId")
     url = event.get("url")
 
-    masked_text = mask_pii(raw_text)
-    expanded_url = safe_expand_url(url) if url else None
-    check_target = expanded_url or url or masked_text
+    logger.info("收到 LINE 文字訊息，開始分析")
+    try:
+        masked_text = mask_pii(raw_text)
+        expanded_url = safe_expand_url(url) if url else None
+        check_target = expanded_url or url or masked_text
 
-    in_165 = check_165_blacklist(check_target)
-    age_days = extract_domain_age_days(expanded_url) if expanded_url else None
-    ai_res = call_gemini(masked_text)
+        in_165 = check_165_blacklist(check_target)
+        age_days = extract_domain_age_days(expanded_url) if expanded_url else None
+        logger.info("開始呼叫 Gemini 分析")
+        ai_res = call_gemini(masked_text)
+        logger.info("Gemini 分析流程結束，原因數：%s", len(ai_res.get("reasons", [])))
 
-    result = evaluate_scam_risk(masked_text, in_165, age_days, ai_res)
-    reasons = ai_res.get("reasons", [])
+        result = evaluate_scam_risk(masked_text, in_165, age_days, ai_res)
+        reasons = ai_res.get("reasons", [])
+        logger.info("風險評估完成，分數：%s，燈號：%s", result.get("score"), result.get("light"))
 
-    flex_card = build_flex_card(result, reasons)
-    reply_line(reply_token, flex_card)
+        flex_card = build_flex_card(result, reasons)
+        logger.info("準備呼叫 LINE Reply API")
+        reply_line(reply_token, flex_card)
+        logger.info("LINE Reply API 呼叫完成")
 
-    if result["light"] == "RED":
-        push_alert_to_family(family_group_id, result, masked_text)
+        if result["light"] == "RED":
+            push_alert_to_family(family_group_id, result, masked_text)
 
-    return result
+        return result
+    except Exception:
+        logger.exception("LINE 訊息分析／回覆流程發生未處理錯誤")
+        raise
 
 
 @app.get("/dashboard/alerts")
