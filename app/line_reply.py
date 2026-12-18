@@ -2,7 +2,10 @@
 LINE Flex Message 警報卡片組裝與回覆
 對應簡報第 6 頁：高對比警報卡片
 """
+import logging
 import os
+
+logger = logging.getLogger(__name__)
 
 LINE_CHANNEL_ACCESS_TOKEN = os.getenv("LINE_CHANNEL_ACCESS_TOKEN")
 
@@ -55,18 +58,31 @@ def build_flex_card(result: dict, reasons: list[str]) -> dict:
 
 def reply_line(reply_token: str, flex_message: dict) -> None:
     """正式環境串接 LINE Messaging API；未設定 token 時僅記錄，方便本機測試。"""
-    if not LINE_CHANNEL_ACCESS_TOKEN:
-        print(f"[LINE 模擬回覆] reply_token={reply_token} message={flex_message['altText']}")
+    token = os.getenv("LINE_CHANNEL_ACCESS_TOKEN") or LINE_CHANNEL_ACCESS_TOKEN
+    if not token:
+        logger.error("未設定 LINE_CHANNEL_ACCESS_TOKEN，無法回覆 LINE")
         return
 
     import requests
 
-    requests.post(
-        "https://api.line.me/v2/bot/message/reply",
-        headers={
-            "Authorization": f"Bearer {LINE_CHANNEL_ACCESS_TOKEN}",
-            "Content-Type": "application/json",
-        },
-        json={"replyToken": reply_token, "messages": [flex_message]},
-        timeout=5,
-    )
+    try:
+        response = requests.post(
+            "https://api.line.me/v2/bot/message/reply",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+            },
+            json={"replyToken": reply_token, "messages": [flex_message]},
+            timeout=10,
+        )
+        if not response.ok:
+            logger.error(
+                "LINE Reply API 失敗，HTTP %s：%s",
+                response.status_code,
+                response.text[:1000],
+            )
+            response.raise_for_status()
+        logger.info("LINE Reply API 成功，HTTP %s", response.status_code)
+    except requests.RequestException:
+        logger.exception("呼叫 LINE Reply API 時發生網路或 HTTP 錯誤")
+        raise
