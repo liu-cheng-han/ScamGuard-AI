@@ -9,6 +9,8 @@ on:
 jobs:
   backend-lint-and-test:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: .
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
