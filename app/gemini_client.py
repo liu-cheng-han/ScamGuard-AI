@@ -80,12 +80,20 @@ def _generate_with_fallback(client, primary_model: str, prompt: str) -> dict:
     last_error = None
 
     for attempt in range(MAX_PRIMARY_ATTEMPTS):
+        logger.info(
+            "Gemini 主要模型 %s 開始第 %s/%s 次呼叫",
+            primary_model,
+            attempt + 1,
+            MAX_PRIMARY_ATTEMPTS,
+        )
         try:
             response = client.models.generate_content(
                 model=primary_model,
                 contents=prompt,
             )
-            return _parse_response_text(response.text)
+            result = _parse_response_text(response.text)
+            logger.info("Gemini 主要模型 %s 第 %s 次呼叫成功", primary_model, attempt + 1)
+            return result
         except Exception as exc:
             last_error = exc
             if not _is_retryable_error(exc):
@@ -116,11 +124,17 @@ def _generate_with_fallback(client, primary_model: str, prompt: str) -> dict:
         raise last_error
 
     logger.warning("主要模型連續失敗，改用 Gemini 備援模型：%s", fallback_model)
-    response = client.models.generate_content(
-        model=fallback_model,
-        contents=prompt,
-    )
-    return _parse_response_text(response.text)
+    try:
+        response = client.models.generate_content(
+            model=fallback_model,
+            contents=prompt,
+        )
+        result = _parse_response_text(response.text)
+        logger.info("Gemini 備援模型 %s 呼叫成功", fallback_model)
+        return result
+    except Exception:
+        logger.exception("Gemini 備援模型 %s 呼叫失敗", fallback_model)
+        raise
 
 
 def call_gemini(text: str) -> dict:
