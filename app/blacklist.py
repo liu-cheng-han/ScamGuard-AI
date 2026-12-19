@@ -17,11 +17,12 @@ def extract_domain(value: str) -> str | None:
     value = (value or "").strip()
     if not value:
         return None
-    parsed = urlparse(value if "://" in value else "//" + value)
-    hostname = (parsed.hostname or "").lower().rstrip(".")
-    if not hostname:
-        match = DOMAIN_PATTERN.search(value)
-        hostname = match.group(1).lower().rstrip(".") if match else ""
+    match = DOMAIN_PATTERN.search(value)
+    if match:
+        hostname = match.group(1).lower().rstrip(".")
+    else:
+        parsed = urlparse(value if "://" in value else "//" + value)
+        hostname = (parsed.hostname or "").lower().rstrip(".")
     if not hostname or len(hostname) > 253 or ".." in hostname:
         return None
     return hostname
