@@ -1,63 +1,393 @@
+
 <!doctype html>
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ScamGuard AI｜家庭守護圈</title>
+  <meta name="theme-color" content="#101b32">
+  <title>ScamGuard AI｜防詐監控中心</title>
+
   <style>
-    body{font-family:system-ui,sans-serif;margin:0;background:#f3f5f8;color:#182230}
-    main{max-width:900px;margin:36px auto;padding:20px}
-    .panel{background:#fff;border:1px solid #dce2e8;border-radius:14px;padding:20px;margin:14px 0}
-    input,button{font:inherit;padding:11px;border:1px solid #b8c2cc;border-radius:8px}
-    button{background:#182230;color:white;cursor:pointer}
-    .row{display:flex;gap:8px;flex-wrap:wrap}.muted{color:#667085}
-    .alert{border-left:5px solid #d92d20;padding:12px;margin:10px 0;background:#fff7f6;border-radius:8px}
-    .error{color:#b42318}
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,sans-serif;
+      background:#f3f5f9;
+      color:#17243b;
+    }
+    header{
+      background:#101b32;
+      color:white;
+      padding:24px 20px;
+    }
+    .header-inner,main{
+      max-width:1100px;
+      margin:auto;
+    }
+    .brand{
+      font-size:12px;
+      letter-spacing:2px;
+      color:#9eb8e7;
+      font-weight:700;
+    }
+    h1{margin:8px 0;font-size:25px}
+    header p{color:#c2cde0;margin:0;font-size:14px}
+    main{padding:24px 18px 50px}
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:14px;
+      margin-bottom:18px;
+    }
+    .panel,.metric{
+      background:white;
+      border:1px solid #e1e7ef;
+      border-radius:14px;
+      padding:19px;
+      box-shadow:0 2px 8px rgba(16,30,55,.035);
+    }
+    .metric-label{font-size:13px;color:#66758c}
+    .metric-value{
+      font-size:27px;
+      font-weight:800;
+      margin:9px 0 4px;
+    }
+    .metric-note{font-size:12px;color:#8793a5}
+    .section-title{
+      font-size:18px;
+      margin:0 0 15px;
+    }
+    .row{
+      display:flex;
+      gap:9px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    input,button{
+      font:inherit;
+      padding:11px 13px;
+      border-radius:8px;
+    }
+    input{
+      border:1px solid #cbd4e0;
+      flex:1;
+      min-width:180px;
+    }
+    button{
+      border:0;
+      background:#234e91;
+      color:white;
+      cursor:pointer;
+      font-weight:600;
+    }
+    button:disabled{opacity:.5;cursor:not-allowed}
+    button.secondary{background:#e9eef6;color:#263b5d}
+    .muted{color:#718096;font-size:13px}
+    .error{color:#b42318;font-size:13px}
+    .success{color:#16834a;font-size:13px}
+    .alert{
+      border:1px solid #f2c9c5;
+      border-left:5px solid #d92d20;
+      padding:15px;
+      margin:12px 0;
+      background:#fff8f7;
+      border-radius:9px;
+      overflow-wrap:anywhere;
+    }
+    .alert strong{color:#b42318}
+    .alert p{margin:9px 0}
+    .alert small{color:#667085}
+    .status-dot{
+      display:inline-block;
+      width:9px;height:9px;
+      border-radius:50%;
+      margin-right:7px;
+      background:#16a36a;
+    }
+    .notice{
+      background:#edf4ff;
+      border:1px solid #d6e5ff;
+      border-radius:10px;
+      padding:13px;
+      color:#31517f;
+      font-size:13px;
+      line-height:1.7;
+      margin-bottom:18px;
+    }
+    footer{
+      text-align:center;
+      color:#98a2b3;
+      font-size:12px;
+      padding:25px 0;
+    }
+    @media(max-width:750px){
+      .grid{grid-template-columns:repeat(2,1fr)}
+      main{padding:17px 12px 35px}
+      .metric{padding:14px}
+      .metric-value{font-size:23px}
+    }
+    @media(max-width:380px){
+      .grid{grid-template-columns:1fr 1fr}
+    }
   </style>
 </head>
+
 <body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">SCAMGUARD AI</div>
+      <h1>防詐監控中心</h1>
+      <p>AI 智慧防詐｜165 官方情資｜家庭守護圈</p>
+    </div>
+  </header>
+
   <main id="root"></main>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <footer>
+    ScamGuard AI © 2026｜智慧防詐守護系統
+    <br>本系統分析結果僅供風險參考，疑似詐騙請撥打 165 查證。
+  </footer>
+
+  <script crossorigin
+    src="https://unpkg.com/react@18/umd/react.production.min.js">
+  </script>
+  <script crossorigin
+    src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js">
+  </script>
+
   <script>
     const h = React.createElement;
+
     function Dashboard(){
-      const [token,setToken]=React.useState("");
-      const [alerts,setAlerts]=React.useState([]);
-      const [error,setError]=React.useState("");
-      const [loading,setLoading]=React.useState(false);
-      async function load(){
-        setLoading(true);setError("");
+      const [token,setToken] = React.useState("");
+      const [alerts,setAlerts] = React.useState([]);
+      const [error,setError] = React.useState("");
+      const [loading,setLoading] = React.useState(false);
+      const [loaded,setLoaded] = React.useState(false);
+      const [apiStatus,setApiStatus] = React.useState("檢查中");
+
+      async function checkHealth(){
         try{
-          const r=await fetch("/dashboard/alerts",{headers:{Authorization:"Bearer "+token}});
-          if(!r.ok) throw new Error(r.status===401?"存取碼錯誤或未授權":"無法載入警報（HTTP "+r.status+"）");
-          setAlerts(await r.json());
-        }catch(e){setError(e.message)}
-        finally{setLoading(false)}
+          const r = await fetch("/health/ready");
+          if(!r.ok) throw new Error();
+          setApiStatus("API 可連線");
+        }catch(e){
+          setApiStatus("API 無法連線");
+        }
       }
+
+      async function load(){
+        if(!token.trim()) return;
+
+        setLoading(true);
+        setError("");
+
+        try{
+          const r = await fetch(
+            "/dashboard/alerts?limit=100",
+            {
+              headers:{
+                Authorization:"Bearer "+token.trim()
+              }
+            }
+          );
+
+          if(!r.ok){
+            throw new Error(
+              r.status===401
+                ? "存取碼錯誤或家庭守護圈尚未啟用"
+                : "無法載入警報（HTTP "+r.status+"）"
+            );
+          }
+
+          const data = await r.json();
+
+          if(!Array.isArray(data)){
+            throw new Error("伺服器回傳資料格式錯誤");
+          }
+
+          setAlerts(data);
+          setLoaded(true);
+
+        }catch(e){
+          setError(e.message);
+          setLoaded(false);
+        }finally{
+          setLoading(false);
+        }
+      }
+
+      function logout(){
+        setToken("");
+        setAlerts([]);
+        setLoaded(false);
+        setError("");
+      }
+
+      React.useEffect(()=>{
+        checkHealth();
+      },[]);
+
+      const card = (label,value,note,color) =>
+        h("div",{className:"metric"},
+          h("div",{className:"metric-label"},label),
+          h("div",{
+            className:"metric-value",
+            style:{color:color||"#17243b"}
+          },value),
+          h("div",{className:"metric-note"},note)
+        );
+
       return h("div",null,
-        h("h1",null,"ScamGuard AI｜家庭守護圈"),
-        h("p",{className:"muted"},"僅顯示已啟用家庭群組的高風險警報。請妥善保管儀表板存取碼。"),
-        h("section",{className:"panel"},
-          h("label",{htmlFor:"token"},"儀表板存取碼"),
-          h("div",{className:"row",style:{marginTop:"8px"}},
-            h("input",{id:"token",type:"password",value:token,onChange:e=>setToken(e.target.value),placeholder:"輸入 Bot 在群組回覆的專屬存取碼"}),
-            h("button",{onClick:load,disabled:!token||loading},loading?"載入中…":"載入警報")
-          ),
-          error?h("p",{className:"error"},error):null
+
+        h("div",{className:"notice"},
+          "🛡️ ScamGuard AI 正式監控介面。透過 LINE 官方帳號分析可疑訊息，",
+          "並結合 165 官方涉詐網站資料與 AI 風險判斷，協助家庭成員提高警覺。"
         ),
+
+        h("section",{className:"grid"},
+
+          card(
+            "165 官方黑名單",
+            "106,009",
+            "最近一次同步成功回報筆數",
+            "#2455a0"
+          ),
+
+          card(
+            "已載入高風險警報",
+            loaded ? alerts.length : "--",
+            loaded ? "目前查詢結果" : "請先驗證家庭存取碼",
+            "#d92d20"
+          ),
+
+          card(
+            "LINE / API 狀態",
+            apiStatus,
+            "API 連線檢查",
+            apiStatus==="API 可連線" ? "#16834a" : "#b7791f"
+          ),
+
+          card(
+            "家庭守護圈",
+            loaded ? "已驗證" : "待驗證",
+            loaded ? "群組專屬存取成功" : "需要群組專屬存取碼",
+            "#2455a0"
+          )
+        ),
+
         h("section",{className:"panel"},
-          h("h2",null,"近期高風險警報"),
-          alerts.length===0?h("p",{className:"muted"},"目前沒有警報，或尚未載入。"):
-          alerts.map((a,i)=>h("article",{className:"alert",key:i},
-            h("strong",null,"高風險｜"+a.score+" 分"),
-            h("p",null,a.preview),
-            h("small",{className:"muted"},"群組："+a.family_group_id+"｜"+a.timestamp)
-          ))
+          h("h2",{className:"section-title"},"🔐 家庭守護圈登入"),
+
+          h("p",{className:"muted"},
+            "請輸入 LINE Bot 在家庭群組回覆的專屬儀表板存取碼。"
+          ),
+
+          h("div",{className:"row"},
+            h("input",{
+              type:"password",
+              value:token,
+              placeholder:"輸入家庭群組專屬存取碼",
+              onChange:e=>setToken(e.target.value),
+              onKeyDown:e=>{
+                if(e.key==="Enter") load();
+              }
+            }),
+
+            h("button",{
+              onClick:load,
+              disabled:!token.trim()||loading
+            },loading?"載入中…":"載入警報"),
+
+            loaded ? h("button",{
+              className:"secondary",
+              onClick:load,
+              disabled:loading
+            },"重新整理") : null,
+
+            loaded ? h("button",{
+              className:"secondary",
+              onClick:logout
+            },"登出") : null
+          ),
+
+          error ? h("p",{className:"error"},error) : null,
+
+          loaded ? h("p",{className:"success"},
+            "✓ 家庭群組驗證成功"
+          ) : null
+        ),
+
+        h("section",{className:"panel"},
+          h("h2",{className:"section-title"},
+            "🚨 近期高風險警報"
+          ),
+
+          !loaded
+            ? h("p",{className:"muted"},
+                "登入後即可查看所屬家庭群組的警報紀錄。"
+              )
+
+            : alerts.length===0
+              ? h("p",{className:"muted"},
+                  "目前沒有高風險警報紀錄。"
+                )
+
+              : alerts.map((a,i)=>
+                  h("article",{
+                    className:"alert",
+                    key:a.id||i
+                  },
+
+                    h("strong",null,
+                      "🔴 高風險｜",
+                      a.score,
+                      " 分"
+                    ),
+
+                    h("p",null,
+                      a.preview||"無訊息摘要"
+                    ),
+
+                    h("small",null,
+                      "時間："+(a.timestamp||"未知")
+                    )
+                  )
+                )
+        ),
+
+        h("section",{className:"panel"},
+          h("h2",{className:"section-title"},
+            "⚙️ 系統資訊"
+          ),
+
+          h("p",null,
+            h("span",{className:"status-dot"}),
+            "服務狀態："+apiStatus
+          ),
+
+          h("p",{className:"muted"},
+            "165 官方資料來源：政府資料開放平台警政署資料集 176455"
+          ),
+
+          h("p",{className:"muted"},
+            "最近一次同步成功回報：106,009 筆。此數字尚未接上即時統計 API。"
+          ),
+
+          h("p",{className:"muted"},
+            "LINE Webhook：/webhook"
+          ),
+
+          h("p",{className:"muted"},
+            "家庭警報 API：/dashboard/alerts"
+          )
         )
       );
     }
-    ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(Dashboard));
+
+    ReactDOM.createRoot(
+      document.getElementById("root")
+    ).render(h(Dashboard));
   </script>
 </body>
 </html>
