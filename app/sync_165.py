@@ -59,7 +59,8 @@ def _resolve_resource_url(session: requests.Session) -> str:
             raise ValueError("165_BLACKLIST_SOURCE_URL 必須是 HTTPS 政府網域")
         return override
 
-    response = session.get(METADATA_URL, timeout=20)
+    logger.info("正在取得 165 官方資料集 metadata：%s", METADATA_URL)
+    response = session.get(METADATA_URL, timeout=(5, 20))
     response.raise_for_status()
     metadata = response.json()
     candidates = _find_download_urls(metadata)
@@ -106,7 +107,8 @@ def _replace_domains(domains: set[str]) -> int:
     if database_url:
         import psycopg2
 
-        with psycopg2.connect(database_url) as conn:
+        logger.info("已取得官方 CSV，準備連線 PostgreSQL")
+        with psycopg2.connect(database_url, connect_timeout=15, options="-c statement_timeout=60000") as conn:
             with conn.cursor() as cur:
                 cur.execute(
                     "CREATE TABLE IF NOT EXISTS blacklist_165 "
@@ -139,9 +141,11 @@ def sync_official_dataset() -> dict:
     with requests.Session() as session:
         session.headers.update({"User-Agent": "ScamGuardAI/1.0"})
         resource_url = _resolve_resource_url(session)
-        response = session.get(resource_url, timeout=30)
+        logger.info("正在下載 165 官方 CSV：%s", resource_url)
+        response = session.get(resource_url, timeout=(5, 30))
         response.raise_for_status()
         domains = _parse_csv_domains(response.content)
+        logger.info("官方 CSV 解析完成，共 %s 個網域", len(domains))
     count = _replace_domains(domains)
     logger.info("165 官方涉詐網域清單同步完成，共 %s 筆", count)
     return {"dataset_id": DATASET_ID, "count": count, "source": resource_url}
