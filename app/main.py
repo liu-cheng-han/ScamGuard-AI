@@ -11,7 +11,7 @@ import os
 
 import requests
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request\nfrom fastapi.responses import FileResponse
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -181,7 +181,7 @@ async def process_group_join(event: dict):\n    source = event.get("source") or 
     return b"".join(chunks), mime_type
 
 
-@app.get("/dashboard/alerts")
+@app.get("/dashboard")\ndef dashboard_page():\n    """React 家庭守護圈儀表板頁面。"""\n    page = Path(__file__).resolve().parent.parent / "dashboard" / "index.html"\n    return FileResponse(page)\n\n\n@app.get("/dashboard/alerts")
 def dashboard_alerts():
     """目前提供單一 instance MVP 警報佇列；正式家庭授權仍待建置。"""
     return get_recent_alerts()
