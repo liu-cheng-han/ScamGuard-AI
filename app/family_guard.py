@@ -1,9 +1,12 @@
 """
-家庭守護圈：LINE 群組明確啟用、紅燈警報持久化與群組推播。
+家庭守護圈：LINE 群組明確啟用、群組專屬儀表板及持久化警報。
 正式環境建議設定 PostgreSQL DATABASE_URL；SQLite 僅供本機開發。
 """
+import hashlib
+import hmac
 import logging
 import os
+import secrets
 import sqlite3
 from datetime import datetime, timezone
 
@@ -30,8 +33,12 @@ def _init_db():
                 CREATE TABLE IF NOT EXISTS family_groups (
                     group_id TEXT PRIMARY KEY,
                     enabled BOOLEAN NOT NULL DEFAULT FALSE,
-                    enabled_at TEXT
+                    enabled_at TEXT,
+                    dashboard_token_hash TEXT
                 )
+            """)
+            cur.execute("""
+                ALTER TABLE family_groups ADD COLUMN IF NOT EXISTS dashboard_token_hash TEXT
             """)
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS family_alerts (
@@ -48,9 +55,17 @@ def _init_db():
                 CREATE TABLE IF NOT EXISTS family_groups (
                     group_id TEXT PRIMARY KEY,
                     enabled INTEGER NOT NULL DEFAULT 0,
-                    enabled_at TEXT
+                    enabled_at TEXT,
+                    dashboard_token_hash TEXT
                 )
             """)
+            columns = {
+                row[1] for row in cur.execute("PRAGMA table_info(family_groups)")
+            }
+            if "dashboard_token_hash" not in columns:
+                cur.execute(
+                    "ALTER TABLE family_groups ADD COLUMN dashboard_token_hash TEXT"
+                )
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS family_alerts (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,27 +85,37 @@ def _sql(query: str) -> str:
     return query if DATABASE_URL else query.replace("%s", "?")
 
 
-def activate_group(group_id: str) -> None:
+def activate_group(group_id: str) -> str:
+    """啟用群組並輪替該群組專屬儀表板存取碼。"""
     _init_db()
     conn = _connect()
     now = datetime.now(timezone.utc).isoformat()
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
     try:
         cur = conn.cursor()
         if DATABASE_URL:
             cur.execute(
-                """INSERT INTO family_groups(group_id, enabled, enabled_at)
-                   VALUES (%s, TRUE, %s)
-                   ON CONFLICT(group_id) DO UPDATE SET enabled=TRUE, enabled_at=EXCLUDED.enabled_at""",
-                (group_id, now),
+                """INSERT INTO family_groups
+                   (group_id, enabled, enabled_at, dashboard_token_hash)
+                   VALUES (%s, TRUE, %s, %s)
+                   ON CONFLICT(group_id) DO UPDATE SET enabled=TRUE,
+                   enabled_at=EXCLUDED.enabled_at,
+                   dashboard_token_hash=EXCLUDED.dashboard_token_hash""",
+                (group_id, now, token_hash),
             )
         else:
             cur.execute(
-                """INSERT INTO family_groups(group_id, enabled, enabled_at)
-                   VALUES (?, 1, ?)
-                   ON CONFLICT(group_id) DO UPDATE SET enabled=1, enabled_at=excluded.enabled_at""",
-                (group_id, now),
+                """INSERT INTO family_groups
+                   (group_id, enabled, enabled_at, dashboard_token_hash)
+                   VALUES (?, 1, ?, ?)
+                   ON CONFLICT(group_id) DO UPDATE SET enabled=1,
+                   enabled_at=excluded.enabled_at,
+                   dashboard_token_hash=excluded.dashboard_token_hash""",
+                (group_id, now, token_hash),
             )
         conn.commit()
+        return token
     finally:
         conn.close()
 
@@ -121,6 +146,26 @@ def is_group_enabled(group_id: str | None) -> bool:
         )
         row = cur.fetchone()
         return bool(row and row[0])
+    finally:
+        conn.close()
+
+
+def get_group_for_dashboard_token(token: str) -> str | None:
+    """驗證群組專屬儀表板存取碼，僅回傳對應群組警報。"""
+    if not token:
+        return None
+    _init_db()
+    candidate = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    conn = _connect()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT group_id, dashboard_token_hash FROM family_groups WHERE enabled=TRUE"
+        )
+        for group_id, stored_hash in cur.fetchall():
+            if stored_hash and hmac.compare_digest(candidate, stored_hash):
+                return group_id
+        return None
     finally:
         conn.close()
 
@@ -188,7 +233,7 @@ def get_alerts(limit: int = 50, group_id: str | None = None) -> list[dict]:
 
 
 def push_alert_to_family(group_id: str | None, result: dict, masked_text: str) -> bool:
-    """只對已在該群組明確啟用守護圈的 LINE 群組發送紅燈警報。"""
+    """只對已明確啟用守護圈的 LINE 群組發送紅燈警報。"""
     if result.get("light") != "RED" or not is_group_enabled(group_id):
         return False
     alert = save_alert(group_id, result, masked_text)
