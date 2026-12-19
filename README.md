@@ -21,7 +21,7 @@
    - `LINE_CHANNEL_ACCESS_TOKEN`
    - `LINE_CHANNEL_SECRET`
    - `GEMINI_API_KEY`
-   - `DASHBOARD_ACCESS_TOKEN`：自行產生高強度隨機存取碼。
+   - `PUBLIC_BASE_URL`：可填入服務 HTTPS 公開網址，Bot 啟用群組時會附上儀表板網址。
    - `DATABASE_URL`：正式環境請設定 Render PostgreSQL 連線字串。
    - 可選 `GEMINI_MODEL`、`GEMINI_FALLBACK_MODEL`。
 4. 不要將金鑰提交至 GitHub。
@@ -35,7 +35,7 @@
 5. 只有已啟用的群組會收到紅燈警報；警報摘要會寫入資料庫。
 6. 開啟 Bot 回覆的儀表板網址，輸入該群組專屬存取碼查看警報。每個群組的存取碼獨立；重新啟用會輪替存取碼，停用群組會撤銷存取權。
 
-注意：LINE 群組訊息會被分享給該群組所有成員。啟用前請先取得群組成員共識。儀表板目前採單一管理存取碼，請勿公開分享。
+注意：LINE 群組訊息會被分享給該群組所有成員。啟用前請先取得群組成員共識。儀表板存取碼會回覆在群組內，因此群組成員都能查看該群組警報，請勿轉傳群組外。
 
 ## 165 官方資料同步
 
