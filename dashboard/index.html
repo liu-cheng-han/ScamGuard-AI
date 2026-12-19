@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScamGuard AI｜家庭守護圈</title>
+  <style>
+    body{font-family:system-ui,sans-serif;margin:0;background:#f3f5f8;color:#182230}
+    main{max-width:900px;margin:36px auto;padding:20px}
+    .panel{background:#fff;border:1px solid #dce2e8;border-radius:14px;padding:20px;margin:14px 0}
+    input,button{font:inherit;padding:11px;border:1px solid #b8c2cc;border-radius:8px}
+    button{background:#182230;color:white;cursor:pointer}
+    .row{display:flex;gap:8px;flex-wrap:wrap}.muted{color:#667085}
+    .alert{border-left:5px solid #d92d20;padding:12px;margin:10px 0;background:#fff7f6;border-radius:8px}
+    .error{color:#b42318}
+  </style>
+</head>
+<body>
+  <main id="root"></main>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script>
+    const h = React.createElement;
+    function Dashboard(){
+      const [token,setToken]=React.useState("");
+      const [alerts,setAlerts]=React.useState([]);
+      const [error,setError]=React.useState("");
+      const [loading,setLoading]=React.useState(false);
+      async function load(){
+        setLoading(true);setError("");
+        try{
+          const r=await fetch("/dashboard/alerts",{headers:{Authorization:"Bearer "+token}});
+          if(!r.ok) throw new Error(r.status===401?"存取碼錯誤或未授權":"無法載入警報（HTTP "+r.status+"）");
+          setAlerts(await r.json());
+        }catch(e){setError(e.message)}
+        finally{setLoading(false)}
+      }
+      return h("div",null,
+        h("h1",null,"ScamGuard AI｜家庭守護圈"),
+        h("p",{className:"muted"},"僅顯示已啟用家庭群組的高風險警報。請妥善保管儀表板存取碼。"),
+        h("section",{className:"panel"},
+          h("label",{htmlFor:"token"},"儀表板存取碼"),
+          h("div",{className:"row",style:{marginTop:"8px"}},
+            h("input",{id:"token",type:"password",value:token,onChange:e=>setToken(e.target.value),placeholder:"輸入 Bot 在群組回覆的專屬存取碼"}),
+            h("button",{onClick:load,disabled:!token||loading},loading?"載入中…":"載入警報")
+          ),
+          error?h("p",{className:"error"},error):null
+        ),
+        h("section",{className:"panel"},
+          h("h2",null,"近期高風險警報"),
+          alerts.length===0?h("p",{className:"muted"},"目前沒有警報，或尚未載入。"):
+          alerts.map((a,i)=>h("article",{className:"alert",key:i},
+            h("strong",null,"高風險｜"+a.score+" 分"),
+            h("p",null,a.preview),
+            h("small",{className:"muted"},"群組："+a.family_group_id+"｜"+a.timestamp)
+          ))
+        )
+      );
+    }
+    ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(Dashboard));
+  </script>
+</body>
+</html>

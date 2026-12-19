@@ -1,117 +1,90 @@
 # 防詐守門員 ScamGuard AI
 
-> 結合心理話術拆解與家庭聯防之多模態即時防詐系統
-> **2027 Coding 101 全國軟體創作競賽｜初賽作品**
-> 隊伍：Securify 團隊｜指導教授：曹祥雲 副教授
+結合 LINE 文字／圖片辨識、網址查核與家庭群組聯防的防詐系統。
 
-## 專案簡介
+## 功能
 
-ScamGuard AI 是一套寄生於 LINE 的零摩擦防詐系統：長輩只需在 LINE 內傳送可疑文字，系統完成 165 黑名單、WHOIS 網域年齡與 Gemini 話術分析，以紅／黃／綠燈回覆風險卡片，並於高風險時同步推播至家屬端儀表板。
+- LINE Webhook HMAC 簽章驗證。
+- 文字訊息及圖片訊息分析；圖片僅接受 JPEG、PNG、WebP，大小上限 10 MB。
+- Gemini 多模態分析、規則評分及模型失敗降級。
+- URL 擷取、受限轉址、WHOIS 網域註冊年齡查詢。
+- 個資遮罩：台灣手機、電子郵件、台灣身分證格式及 12–16 位數字帳號樣式。
+- 165 官方停止解析涉詐網域清單同步工具。
+- LINE 家庭群組明確啟用／停用、紅燈推播及持久化警報。
+- React 家庭守護圈儀表板，使用 Bearer token 保護警報 API。
 
-## 三層微服務架構
+## LINE Webhook 部署
 
-```
-長輩端 LINE Bot ──HTTPS Webhook──▶ FastAPI 簽章驗證與非同步接入
-                                        │
-                                        ▼
-                                 個資去識別化遮罩
-                                        │
-                                        ▼
-                         165 黑名單 / WHOIS / Gemini 查核
-                                        │
-                                        ▼
-                          Flex 警報卡片＋紅燈家屬通知
-```
-
-## LINE Webhook 設定
-
-1. 在 LINE Developers Console 的 Messaging API 頁面，將 Webhook URL 設為 `https://<你的-render-服務網域>/webhook`。
-2. 開啟 **Use webhook**。
-3. Render 環境變數需設定：
+1. LINE Developers Console 的 Messaging API Webhook URL 設為 `https://<Render 網域>/webhook`。
+2. 開啟 Use webhook，並確認 LINE Channel Secret 與 Channel Access Token 正確。
+3. Render Web Service 環境變數：
    - `LINE_CHANNEL_ACCESS_TOKEN`
    - `LINE_CHANNEL_SECRET`
    - `GEMINI_API_KEY`
-4. 請勿將任何金鑰提交到 GitHub。程式會用 `LINE_CHANNEL_SECRET` 驗證 `X-Line-Signature`；缺少 secret 或簽章不正確時會回覆 HTTP 401。
-5. 目前 webhook 處理 LINE 的文字訊息事件；圖片、貼圖等非文字事件會略過。
+   - `PUBLIC_BASE_URL`：可填入服務 HTTPS 公開網址，Bot 啟用群組時會附上儀表板網址。
+   - `DATABASE_URL`：正式環境請設定 Render PostgreSQL 連線字串。
+   - 可選 `GEMINI_MODEL`、`GEMINI_FALLBACK_MODEL`。
+4. 不要將金鑰提交至 GitHub。
 
-LINE 會以 `events` 陣列傳送事件，因此同一個 webhook request 可能包含多筆事件，也可能是空陣列（連線確認）。本服務會逐筆排入背景工作。
+## 家庭守護圈使用方式
+
+1. 將 LINE Bot 邀請加入家庭群組。
+2. Bot 加入時會說明用途，預設不會啟用警報。
+3. 群組成員確認同意後，在群組輸入「啟用守護圈」。
+4. 停用時輸入「關閉守護圈」；Bot 收到 LINE leave 事件也會自動停用該群組。
+5. 只有已啟用的群組會收到紅燈警報；警報摘要會寫入資料庫。
+6. 開啟 Bot 回覆的儀表板網址，輸入該群組專屬存取碼查看警報。每個群組的存取碼獨立；重新啟用會輪替存取碼，停用群組會撤銷存取權。
+
+注意：LINE 群組訊息會被分享給該群組所有成員。啟用前請先取得群組成員共識。儀表板存取碼會回覆在群組內，因此群組成員都能查看該群組警報，請勿轉傳群組外。
+
+## 165 官方資料同步
+
+資料來源為警政署政府資料開放平台「165反詐騙諮詢專線_遭停止解析涉詐網站」（資料集 ID 176455），採政府資料開放授權條款第 1 版。資料集頁面標示每月更新，實際資料以官方發布為準。
+
+- 資料集： https://data.gov.tw/dataset/176455
+- 執行同步： `python -m app.sync_165`
+- 程式會先讀取官方資料集 metadata，再動態解析 CSV 資源網址；只有成功解析出非空網域清單後才會更新資料庫。
+- 建議在 Render 建立每日 Cron Job，命令為 `python -m app.sync_165`。
+- 若官方 metadata API 變更，可透過 `165_DATASET_METADATA_URL` 指定 metadata URL，或透過 `165_BLACKLIST_SOURCE_URL` 指定 HTTPS 的政府 CSV 資源 URL。
+
+目前未將數發部「網路詐騙通報查詢網」的民眾查詢表單當成未授權 API 使用。
+
+## 資料庫
+
+- 正式環境：PostgreSQL，透過 `DATABASE_URL` 設定。家庭群組啟用狀態、警報及黑名單均可持久保存。
+- 本機開發：未設定 `DATABASE_URL` 時使用 SQLite。Render 容器本機檔案不保證跨部署保存，因此正式環境不可依賴 SQLite。
 
 ## 本機啟動
 
 ```bash
 pip install -r requirements.txt
 cp .env.example .env
-# 在 .env 填入 LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN、GEMINI_API_KEY
+# 填入必要金鑰與 DATABASE_URL（本機可先留空）
 uvicorn app.main:app --reload --port 8000
 ```
 
-## 測試 Webhook
-
-正式 LINE Webhook 會自行帶上有效的 `X-Line-Signature`。本機若要手動測試，需以相同的原始 JSON bytes 和 `LINE_CHANNEL_SECRET` 計算 Base64 HMAC-SHA256 簽章，再放入 header；不可直接使用假簽章。
-
-範例事件格式（以下 reply token 僅為示意）：
-
-```json
-{
-  "destination": "Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  "events": [
-    {
-      "type": "message",
-      "message": {
-        "type": "text",
-        "id": "123456789",
-        "text": "您的帳戶即將凍結，請提供 OTP 驗證碼"
-      },
-      "replyToken": "REPLACE_WITH_REAL_REPLY_TOKEN",
-      "source": {
-        "type": "group",
-        "groupId": "REPLACE_WITH_GROUP_ID",
-        "userId": "Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-      },
-      "timestamp": 1700000000000,
-      "mode": "active"
-    }
-  ]
-}
-```
-
-查看家屬端警報：
-
-```bash
-curl https://<你的-render-服務網域>/dashboard/alerts
-```
-
-## 執行測試
+## 測試與評估
 
 ```bash
 pytest -v
 flake8 app tests --max-line-length=120
+python -m app.evaluate_dataset
 ```
 
-## 專案結構
+Repository 內含 100 筆合成診斷資料，用於確認評估流程與找出規則弱點；它不是 100 筆真實使用者資料，也不能代表正式召回率或誤判率。評估輸出的延遲只計算本機風險評分函式，不包含 Gemini、LINE、WHOIS 與網路耗時。正式指標仍需由團隊人工標註、去識別化的真實測試集及正式部署量測。
 
-```
-ScamGuard-AI/
-├── app/
-│   ├── main.py
-│   ├── risk_engine.py
-│   ├── blacklist.py
-│   ├── url_utils.py
-│   ├── privacy_mask.py
-│   ├── gemini_client.py
-│   ├── line_reply.py
-│   └── dashboard_feed.py
-├── tests/
-│   ├── test_risk_engine.py
-│   └── test_webhook.py
-├── .github/workflows/ci.yml
-├── requirements.txt
-└── .env.example
-```
+## 主要路由
 
-## 資安提醒
+- `GET /`：服務健康狀態。
+- `GET /health/ready`：就緒狀態。
+- `POST /webhook`：LINE Webhook。
+- `GET /dashboard`：React 家庭守護圈儀表板。
+- `GET /dashboard/alerts`：需 `Authorization: Bearer <該群組專屬存取碼>`。
 
-- Webhook 先驗證 LINE 簽章，再解析事件與排入背景工作。
-- 個資遮罩後才送交 Gemini 分析。
-- 安全轉址使用 HTTPS/TLS 驗證與 timeout；正式環境仍應搭配網路層 egress/SSRF 防護。
-- 家屬警報目前使用記憶體佇列；Render 重啟或多個 instance 時不保證持久化，正式環境建議改用 Redis 或資料庫。
+## 資安限制
+
+- 個資遮罩是降低風險的措施，無法保證識別所有個資格式。
+- URL 轉址檢查為基本 SSRF 防護；正式環境仍應搭配網路層 egress 限制。
+- WHOIS 資料缺失不代表網站安全。
+- AI 分析結果僅供參考，不應單獨作為是否匯款或提供資料的依據。
+- 100 筆測試集的實際召回率、誤判率與端到端延遲仍需標註資料及正式部署測試，不應預先宣稱達標。
