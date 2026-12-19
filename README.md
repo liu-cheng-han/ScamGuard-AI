@@ -114,4 +114,4 @@ ScamGuard-AI/
 - Webhook 先驗證 LINE 簽章，再解析事件與排入背景工作。
 - 個資遮罩後才送交 Gemini 分析。
 - 安全轉址使用 HTTPS/TLS 驗證與 timeout；正式環境仍應搭配網路層 egress/SSRF 防護。
-- 家屬警報目前使用記憶體佇列；Render 重啟或多個 instance 時不保證持久化，正式環境建議改用 Redis 或資料庫。
+- 家庭守護圈採群組明確啟用；紅燈警報寫入 PostgreSQL（正式環境）並透過 LINE Push API 推播。SQLite 僅供本機測試，Render 正式環境請設定持久化 PostgreSQL。儀表板以 DASHBOARD_ACCESS_TOKEN 保護。
