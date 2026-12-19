@@ -41,7 +41,7 @@
         h("section",{className:"panel"},
           h("label",{htmlFor:"token"},"儀表板存取碼"),
           h("div",{className:"row",style:{marginTop:"8px"}},
-            h("input",{id:"token",type:"password",value:token,onChange:e=>setToken(e.target.value),placeholder:"輸入 DASHBOARD_ACCESS_TOKEN"}),
+            h("input",{id:"token",type:"password",value:token,onChange:e=>setToken(e.target.value),placeholder:"輸入 Bot 在群組回覆的專屬存取碼"}),
             h("button",{onClick:load,disabled:!token||loading},loading?"載入中…":"載入警報")
           ),
           error?h("p",{className:"error"},error):null
