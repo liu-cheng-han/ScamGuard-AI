@@ -11,6 +11,7 @@ def test_family_group_requires_explicit_activation(tmp_path, monkeypatch):
     assert guard.get_group_for_dashboard_token("wrong-token") is None
     guard.deactivate_group("C-group")
     assert guard.is_group_enabled("C-group") is False
+    assert guard.get_group_for_dashboard_token(token) is None
 
 
 def test_alerts_are_persisted_and_group_scoped(tmp_path, monkeypatch):
@@ -34,7 +35,6 @@ def test_only_enabled_group_receives_red_alert(tmp_path, monkeypatch):
     assert guard.push_alert_to_family(
         "C-no-consent", {"light": "RED", "score": 90}, "test"
     ) is False
-
 
 
 def test_enabled_group_persists_and_pushes_red_alert(tmp_path, monkeypatch):
