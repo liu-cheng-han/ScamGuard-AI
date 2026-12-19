@@ -53,6 +53,9 @@ def check_165_blacklist(url_or_text: str) -> bool:
         with psycopg2.connect(DATABASE_URL) as conn:
             with conn.cursor() as cur:
                 cur.execute(
+                    "CREATE TABLE IF NOT EXISTS blacklist_165 (domain TEXT PRIMARY KEY)"
+                )
+                cur.execute(
                     f"SELECT 1 FROM blacklist_165 WHERE lower(domain) IN ({placeholders}) LIMIT 1",
                     tuple(candidates),
                 )
