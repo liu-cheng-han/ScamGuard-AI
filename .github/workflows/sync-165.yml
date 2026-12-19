@@ -15,7 +15,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,5 +31,5 @@ jobs:
       - name: Sync official 165 blacklist
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        timeout-minutes: 3
+        timeout-minutes: 4
         run: python -u -m app.sync_165
