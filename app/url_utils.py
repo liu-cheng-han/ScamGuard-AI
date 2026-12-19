@@ -11,7 +11,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 
 URL_PATTERN = re.compile(
-    r"https?://[^\\s<>\\u3000\\u3001\\u3002\\uff0c\\uff1b\\uff09\\uff01\\uff1f\\\"']+",
+    r"https?://[^\s<>\\u3000\\u3001\\u3002\\uff0c\\uff1b\\uff09\\uff01\\uff1f\\\"']+",
     re.IGNORECASE,
 )
 
