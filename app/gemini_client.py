@@ -16,7 +16,8 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 GEMINI_FALLBACK_MODEL = os.getenv(
     "GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite"
 )
-MAX_PRIMARY_ATTEMPTS = 3
+MAX_PRIMARY_ATTEMPTS = 2
+GEMINI_TIMEOUT_MS = 15000
 
 
 def _parse_response_text(response_text: str) -> dict:
@@ -152,8 +153,13 @@ def call_gemini(text: str) -> dict:
 
     try:
         from google import genai
+        from google.genai import types
 
-        client = genai.Client(api_key=api_key)
+        # 單次 Gemini HTTP 請求最多等待 15 秒，避免服務過載時長時間卡住。
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
+        )
         model_name = os.getenv("GEMINI_MODEL", GEMINI_MODEL)
         prompt = (
             "你是反詐騙分析助手。請用繁體中文、白話文條列拆解下列訊息中的心理操弄手法，"
