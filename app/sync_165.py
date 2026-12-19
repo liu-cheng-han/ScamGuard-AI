@@ -103,21 +103,35 @@ def _parse_csv_domains(payload: bytes) -> set[str]:
 
 
 def _replace_domains(domains: set[str]) -> int:
+    """使用 PostgreSQL COPY 批次匯入，避免 10 萬筆逐筆 INSERT 造成逾時。"""
     database_url = os.getenv("DATABASE_URL")
     if database_url:
         import psycopg2
 
-        logger.info("已取得官方 CSV，準備連線 PostgreSQL")
-        with psycopg2.connect(database_url, connect_timeout=15, options="-c statement_timeout=60000") as conn:
+        logger.info("正在以 PostgreSQL COPY 批次匯入 %s 個網域", len(domains))
+        with psycopg2.connect(
+            database_url,
+            connect_timeout=15,
+            options="-c statement_timeout=120000",
+        ) as conn:
             with conn.cursor() as cur:
                 cur.execute(
                     "CREATE TABLE IF NOT EXISTS blacklist_165 "
                     "(domain TEXT PRIMARY KEY)"
                 )
+                cur.execute(
+                    "CREATE TEMP TABLE blacklist_165_staging "
+                    "(domain TEXT PRIMARY KEY) ON COMMIT DROP"
+                )
+                payload = io.StringIO(
+                    "".join(f"{domain}\\n" for domain in sorted(domains))
+                )
+                cur.copy_from(payload, "blacklist_165_staging", columns=("domain",))
+                logger.info("批次匯入暫存表完成，正在原子性更新正式清單")
                 cur.execute("DELETE FROM blacklist_165")
-                cur.executemany(
-                    "INSERT INTO blacklist_165(domain) VALUES (%s) ON CONFLICT DO NOTHING",
-                    [(domain,) for domain in sorted(domains)],
+                cur.execute(
+                    "INSERT INTO blacklist_165(domain) "
+                    "SELECT domain FROM blacklist_165_staging"
                 )
         return len(domains)
 
