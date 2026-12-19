@@ -34,3 +34,27 @@ def test_only_enabled_group_receives_red_alert(tmp_path, monkeypatch):
     assert guard.push_alert_to_family(
         "C-no-consent", {"light": "RED", "score": 90}, "test"
     ) is False
+
+
+
+def test_enabled_group_persists_and_pushes_red_alert(tmp_path, monkeypatch):
+    monkeypatch.setattr(guard, "SQLITE_PATH", str(tmp_path / "family.db"))
+    monkeypatch.setattr(guard, "DATABASE_URL", None)
+    monkeypatch.setenv("LINE_CHANNEL_ACCESS_TOKEN", "test-line-token")
+    guard.activate_group("C-family")
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+    calls = []
+    monkeypatch.setattr(
+        guard.requests,
+        "post",
+        lambda *args, **kwargs: (calls.append(kwargs) or FakeResponse()),
+    )
+    assert guard.push_alert_to_family(
+        "C-family", {"light": "RED", "score": 99}, "可疑訊息"
+    ) is True
+    assert calls[0]["json"]["to"] == "C-family"
+    assert guard.get_alerts(group_id="C-family")[0]["score"] == 99
