@@ -158,6 +158,7 @@ async def process_group_activation(event: dict):
         {"type": "text", "text": message},
     )
 
+
 async def process_group_deactivation(event: dict):
     source = event.get("source") or {}
     group_id = source.get("groupId") or source.get("roomId")
