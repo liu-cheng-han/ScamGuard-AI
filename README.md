@@ -109,7 +109,7 @@ ScamGuard-AI/
 └── .env.example
 ```
 
-## 資安提醒
+## 官方資料來源\n\n- [警政署 165 遭停止解析涉詐網站資料集（ID 176455）](https://data.gov.tw/dataset/176455)\n- [數發部網路詐騙通報查詢網](https://fraudbuster.digiat.org.tw/accessibility/index)（提供民眾查詢與通報；目前未將其網站表單當作未經授權的 API）\n\n## 資安提醒
 
 - Webhook 先驗證 LINE 簽章，再解析事件與排入背景工作。
 - 個資遮罩後才送交 Gemini 分析。
