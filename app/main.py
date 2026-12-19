@@ -20,6 +20,7 @@ from app.family_guard import (
     activate_group,
     deactivate_group,
     get_alerts,
+    get_group_for_dashboard_token,
     push_alert_to_family,
 )
 from app.gemini_client import call_gemini
@@ -140,20 +141,22 @@ async def process_group_join(event: dict):
 async def process_group_activation(event: dict):
     source = event.get("source") or {}
     group_id = source.get("groupId") or source.get("roomId")
-    if group_id:
-        await run_in_threadpool(activate_group, group_id)
+    token = await run_in_threadpool(activate_group, group_id) if group_id else ""
+    dashboard_url = os.getenv("PUBLIC_BASE_URL", "").rstrip("/") + "/dashboard"
+    if not dashboard_url.startswith("https://"):
+        dashboard_url = "請使用部署服務的 /dashboard 網址"
+    message = (
+        "✅ 家庭守護圈已啟用。本群組成員將收到系統判定為高風險的警報。\n"
+        f"儀表板：{dashboard_url}\n"
+        "本群組專屬儀表板存取碼（請勿轉傳群組外）：\n"
+        f"{token}\n"
+        "重新啟用會輪替存取碼；關閉守護圈會撤銷目前存取權。"
+    )
     await run_in_threadpool(
         reply_line,
         event.get("replyToken", ""),
-        {
-            "type": "text",
-            "text": (
-                "✅ 家庭守護圈已啟用。本群組成員將收到系統判定為高風險的警報；"
-                "請勿在群組分享身分證、帳號或驗證碼。"
-            ),
-        },
+        {"type": "text", "text": message},
     )
-
 
 async def process_group_deactivation(event: dict):
     source = event.get("source") or {}
@@ -266,11 +269,11 @@ def dashboard_page():
 
 @app.get("/dashboard/alerts")
 def dashboard_alerts(request: Request, limit: int = 50):
-    """以 DASHBOARD_ACCESS_TOKEN 保護的持久化警報 API。"""
-    expected = os.getenv("DASHBOARD_ACCESS_TOKEN", "")
+    """以每個家庭群組專屬的 Bearer token 保護警報 API。"""
     supplied = request.headers.get("authorization", "")
-    if not expected:
-        raise HTTPException(status_code=503, detail="Dashboard access is not configured")
-    if not hmac.compare_digest(supplied, f"Bearer {expected}"):
+    if not supplied.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Unauthorized")
-    return get_alerts(max(1, min(limit, 100)))
+    group_id = get_group_for_dashboard_token(supplied[7:])
+    if not group_id:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return get_alerts(max(1, min(limit, 100)), group_id=group_id)
