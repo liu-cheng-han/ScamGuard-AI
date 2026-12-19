@@ -78,6 +78,7 @@ def test_webhook_queues_line_text_event(monkeypatch):
     )
 
     assert response.status_code == 200
-    assert response.json() == {"status": "accepted", "queued": 1}
-    assert len(queued) == 1
+    assert response.json() == {"status": "accepted", "queued": 2}
+    assert len(queued) == 2
     assert queued[0]["message"]["text"] == "可疑訊息"
+    assert queued[1]["message"]["type"] == "image"
