@@ -6,11 +6,14 @@ import ipaddress
 import re
 import socket
 from datetime import datetime, timezone
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import requests
 
-URL_PATTERN = re.compile(r"https?://[^\\s<>\\u3000\\u3001\\u3002\\uff0c\\uff1b\\uff09\\uff01\\uff1f\\\"']+", re.IGNORECASE)
+URL_PATTERN = re.compile(
+    r"https?://[^\\s<>\\u3000\\u3001\\u3002\\uff0c\\uff1b\\uff09\\uff01\\uff1f\\\"']+",
+    re.IGNORECASE,
+)
 
 
 def extract_urls(text: str | None) -> list[str]:
@@ -27,9 +30,7 @@ def extract_urls(text: str | None) -> list[str]:
 
 def _is_public_host(hostname: str) -> bool:
     """拒絕 localhost、私有、保留及 link-local IP，降低 SSRF 風險。"""
-    if not hostname:
-        return False
-    if hostname.lower() in {"localhost", "localhost.localdomain"}:
+    if not hostname or hostname.lower() in {"localhost", "localhost.localdomain"}:
         return False
     try:
         addresses = {ipaddress.ip_address(hostname)}
@@ -66,7 +67,6 @@ def safe_expand_url(url: str) -> str | None:
                     location = response.headers.get("Location")
                     if not location:
                         return None
-                    from urllib.parse import urljoin
                     current = urljoin(current, location)
                     continue
                 return response.url
