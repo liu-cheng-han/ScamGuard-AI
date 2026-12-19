@@ -9,6 +9,8 @@ import json
 import logging
 import os
 
+import requests
+
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
@@ -75,8 +77,12 @@ async def line_webhook(request: Request, bg: BackgroundTasks):
         if not isinstance(event, dict) or event.get("type") != "message":
             continue
         message = event.get("message") or {}
-        # 圖片事件尚未完成下載與多模態分析，不假裝已支援。
-        if message.get("type") != "text" or not message.get("text"):
+        message_type = message.get("type")
+        if message_type == "text" and message.get("text"):
+            pass
+        elif message_type == "image" and message.get("id"):
+            pass
+        else:
             continue
         if not event.get("replyToken"):
             continue
@@ -90,12 +96,19 @@ async def process_scam_pipeline(event: dict):
     reply_token = event.get("replyToken", "")
     message = event.get("message") or {}
     raw_text = message.get("text", "")
+    message_type = message.get("type", "text")
     source = event.get("source") or {}
     family_group_id = source.get("groupId") or source.get("roomId")
 
     logger.info("收到 LINE 文字訊息，開始分析")
     try:
         masked_text = mask_pii(raw_text)
+        image_bytes = None
+        image_mime_type = "image/jpeg"
+        if message_type == "image":
+            image_bytes, image_mime_type = await run_in_threadpool(
+                download_line_image, message.get("id", "")
+            )
         urls = extract_urls(raw_text)
         original_url = urls[0] if urls else None
 
@@ -111,11 +124,15 @@ async def process_scam_pipeline(event: dict):
         in_165 = await run_in_threadpool(check_165_blacklist, check_target)
 
         logger.info("開始呼叫 Gemini 分析")
-        ai_res = await run_in_threadpool(call_gemini, masked_text)
+        ai_res = await run_in_threadpool(
+            call_gemini, masked_text, image_bytes, image_mime_type
+        )
         logger.info("Gemini 分析流程結束，原因數：%s", len(ai_res.get("reasons", [])))
 
         result = evaluate_scam_risk(masked_text, in_165, age_days, ai_res)
         reasons = list(ai_res.get("reasons", []))
+        if message_type == "image":
+            reasons.insert(0, "已將圖片內容交由 AI 多模態模型分析；請勿僅憑單次判讀認定安全")
         if original_url and age_days is None:
             reasons.append("網址註冊資料目前無法確認，請勿因此視為安全")
         logger.info("風險評估完成，分數：%s，燈號：%s", result.get("score"), result.get("light"))
@@ -128,6 +145,40 @@ async def process_scam_pipeline(event: dict):
     except Exception:
         logger.exception("LINE 訊息分析／回覆流程發生未處理錯誤")
         raise
+
+
+def download_line_image(message_id: str) -> tuple[bytes, str]:
+    """透過 LINE Content API 下載圖片，限制大小並只接受常見安全圖片格式。"""
+    token = os.getenv("LINE_CHANNEL_ACCESS_TOKEN", "")
+    if not token:
+        raise RuntimeError("LINE_CHANNEL_ACCESS_TOKEN 未設定")
+    response = requests.get(
+        f"https://api-data.line.me/v2/bot/message/{message_id}/content",
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=10,
+        stream=True,
+    )
+    response.raise_for_status()
+    mime_type = response.headers.get("Content-Type", "").split(";")[0].lower()
+    allowed_types = {"image/jpeg", "image/png", "image/webp"}
+    if mime_type not in allowed_types:
+        response.close()
+        raise ValueError("LINE 圖片格式不受支援")
+    chunks = []
+    total = 0
+    try:
+        for chunk in response.iter_content(chunk_size=65536):
+            if not chunk:
+                continue
+            total += len(chunk)
+            if total > 10 * 1024 * 1024:
+                raise ValueError("圖片超過 10 MB 上限")
+            chunks.append(chunk)
+    finally:
+        response.close()
+    if not chunks:
+        raise ValueError("LINE 圖片內容為空")
+    return b"".join(chunks), mime_type
 
 
 @app.get("/dashboard/alerts")
