@@ -117,13 +117,21 @@ def test_webhook_queues_group_join_and_leave(monkeypatch):
     assert queued[0]["type"] == "join"
 
 
-def test_dashboard_requires_bearer_token(monkeypatch):
-    monkeypatch.setenv("DASHBOARD_ACCESS_TOKEN", "test-dashboard-secret")
+def test_dashboard_requires_group_bearer_token(monkeypatch):
+    monkeypatch.setattr(
+        main, "get_group_for_dashboard_token",
+        lambda token: "C-family" if token == "group-secret" else None,
+    )
+    monkeypatch.setattr(main, "get_alerts", lambda limit, group_id=None: [])
     client = TestClient(main.app)
     assert client.get("/dashboard/alerts").status_code == 401
+    assert client.get(
+        "/dashboard/alerts",
+        headers={"Authorization": "Bearer wrong-secret"},
+    ).status_code == 401
     response = client.get(
         "/dashboard/alerts",
-        headers={"Authorization": "Bearer test-dashboard-secret"},
+        headers={"Authorization": "Bearer group-secret"},
     )
     assert response.status_code == 200
 
