@@ -5,8 +5,10 @@ def test_family_group_requires_explicit_activation(tmp_path, monkeypatch):
     monkeypatch.setattr(guard, "SQLITE_PATH", str(tmp_path / "family.db"))
     monkeypatch.setattr(guard, "DATABASE_URL", None)
     assert guard.is_group_enabled("C-group") is False
-    guard.activate_group("C-group")
+    token = guard.activate_group("C-group")
     assert guard.is_group_enabled("C-group") is True
+    assert guard.get_group_for_dashboard_token(token) == "C-group"
+    assert guard.get_group_for_dashboard_token("wrong-token") is None
     guard.deactivate_group("C-group")
     assert guard.is_group_enabled("C-group") is False
 
