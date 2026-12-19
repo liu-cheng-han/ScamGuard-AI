@@ -140,7 +140,7 @@ async def process_scam_pipeline(event: dict):
         flex_card = build_flex_card(result, reasons)
         await run_in_threadpool(reply_line, reply_token, flex_card)
         if result["light"] == "RED":
-            push_alert_to_family(family_group_id, result, masked_text)
+            await run_in_threadpool(\n                push_alert_to_family, family_group_id, result, masked_text\n            )
         return result
     except Exception:
         logger.exception("LINE 訊息分析／回覆流程發生未處理錯誤")
