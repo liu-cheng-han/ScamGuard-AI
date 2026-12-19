@@ -170,6 +170,7 @@ async def process_group_deactivation(event: dict):
     )
 
 
+
 async def process_scam_pipeline(event: dict):
     """處理文字或圖片；同步外部 I/O 移至 threadpool。"""
     reply_token = event.get("replyToken", "")
