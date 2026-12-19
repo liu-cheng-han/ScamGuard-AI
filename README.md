@@ -32,7 +32,7 @@ ScamGuard AI 是一套寄生於 LINE 的零摩擦防詐系統：長輩只需在 
    - `LINE_CHANNEL_SECRET`
    - `GEMINI_API_KEY`
 4. 請勿將任何金鑰提交到 GitHub。程式會用 `LINE_CHANNEL_SECRET` 驗證 `X-Line-Signature`；缺少 secret 或簽章不正確時會回覆 HTTP 401。
-5. 目前 webhook 處理 LINE 的文字訊息事件；圖片、貼圖等非文字事件會略過。
+5. Webhook 支援文字與圖片訊息。圖片透過 LINE Content API 下載，限制 10 MB，僅接受 JPEG、PNG、WebP，並交由 Gemini 多模態分析；貼圖、影片等其他非文字事件會略過。
 
 LINE 會以 `events` 陣列傳送事件，因此同一個 webhook request 可能包含多筆事件，也可能是空陣列（連線確認）。本服務會逐筆排入背景工作。
 
