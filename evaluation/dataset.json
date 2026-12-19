@@ -1,0 +1,805 @@
+{
+  "description": "Synthetic diagnostic dataset only; not real user messages or a representative field benchmark.",
+  "items": [
+    {
+      "id": "SCAM-001",
+      "label": "scam",
+      "text": "您的網銀帳戶異常，請立即提供 OTP 驗證碼",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-002",
+      "label": "scam",
+      "text": "客服通知：信用卡誤設分期，請立即解除分期",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-003",
+      "label": "scam",
+      "text": "投資老師保證飆股獲利，請加入群組匯款",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-004",
+      "label": "scam",
+      "text": "包裹遭海關扣留，請點擊連結補繳費用",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-005",
+      "label": "scam",
+      "text": "帳戶即將凍結，請立即登入驗證身分",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-006",
+      "label": "scam",
+      "text": "假冒銀行通知交易異常，要求提供驗證碼",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-007",
+      "label": "scam",
+      "text": "限時退款，請輸入信用卡資料完成認證",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-008",
+      "label": "scam",
+      "text": "警方通知涉及案件，請將款項轉入監管帳戶",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-009",
+      "label": "scam",
+      "text": "假冒電商客服要求操作 ATM 解除設定",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-010",
+      "label": "scam",
+      "text": "投資平台要求先匯保證金才能出金",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-011",
+      "label": "scam",
+      "text": "您的網銀帳戶異常，請立即提供 OTP 驗證碼",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-012",
+      "label": "scam",
+      "text": "客服通知：信用卡誤設分期，請立即解除分期",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-013",
+      "label": "scam",
+      "text": "投資老師保證飆股獲利，請加入群組匯款",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-014",
+      "label": "scam",
+      "text": "包裹遭海關扣留，請點擊連結補繳費用",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-015",
+      "label": "scam",
+      "text": "帳戶即將凍結，請立即登入驗證身分",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-016",
+      "label": "scam",
+      "text": "假冒銀行通知交易異常，要求提供驗證碼",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-017",
+      "label": "scam",
+      "text": "限時退款，請輸入信用卡資料完成認證",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-018",
+      "label": "scam",
+      "text": "警方通知涉及案件，請將款項轉入監管帳戶",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-019",
+      "label": "scam",
+      "text": "假冒電商客服要求操作 ATM 解除設定",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-020",
+      "label": "scam",
+      "text": "投資平台要求先匯保證金才能出金",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.25
+    },
+    {
+      "id": "SCAM-021",
+      "label": "scam",
+      "text": "您的網銀帳戶異常，請立即提供 OTP 驗證碼",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-022",
+      "label": "scam",
+      "text": "客服通知：信用卡誤設分期，請立即解除分期",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-023",
+      "label": "scam",
+      "text": "投資老師保證飆股獲利，請加入群組匯款",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-024",
+      "label": "scam",
+      "text": "包裹遭海關扣留，請點擊連結補繳費用",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-025",
+      "label": "scam",
+      "text": "帳戶即將凍結，請立即登入驗證身分",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-026",
+      "label": "scam",
+      "text": "假冒銀行通知交易異常，要求提供驗證碼",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-027",
+      "label": "scam",
+      "text": "限時退款，請輸入信用卡資料完成認證",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-028",
+      "label": "scam",
+      "text": "警方通知涉及案件，請將款項轉入監管帳戶",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-029",
+      "label": "scam",
+      "text": "假冒電商客服要求操作 ATM 解除設定",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-030",
+      "label": "scam",
+      "text": "投資平台要求先匯保證金才能出金",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-031",
+      "label": "scam",
+      "text": "您的網銀帳戶異常，請立即提供 OTP 驗證碼",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-032",
+      "label": "scam",
+      "text": "客服通知：信用卡誤設分期，請立即解除分期",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-033",
+      "label": "scam",
+      "text": "投資老師保證飆股獲利，請加入群組匯款",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-034",
+      "label": "scam",
+      "text": "包裹遭海關扣留，請點擊連結補繳費用",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-035",
+      "label": "scam",
+      "text": "帳戶即將凍結，請立即登入驗證身分",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-036",
+      "label": "scam",
+      "text": "假冒銀行通知交易異常，要求提供驗證碼",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-037",
+      "label": "scam",
+      "text": "限時退款，請輸入信用卡資料完成認證",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-038",
+      "label": "scam",
+      "text": "警方通知涉及案件，請將款項轉入監管帳戶",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-039",
+      "label": "scam",
+      "text": "假冒電商客服要求操作 ATM 解除設定",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-040",
+      "label": "scam",
+      "text": "投資平台要求先匯保證金才能出金",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.95
+    },
+    {
+      "id": "SCAM-041",
+      "label": "scam",
+      "text": "陌生人傳來一段看似普通的問候與邀約，之後要求私下聯絡",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.9
+    },
+    {
+      "id": "SCAM-042",
+      "label": "scam",
+      "text": "陌生人傳來一段看似普通的問候與邀約，之後要求私下聯絡",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.9
+    },
+    {
+      "id": "SCAM-043",
+      "label": "scam",
+      "text": "陌生人傳來一段看似普通的問候與邀約，之後要求私下聯絡",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.9
+    },
+    {
+      "id": "SCAM-044",
+      "label": "scam",
+      "text": "陌生人傳來一段看似普通的問候與邀約，之後要求私下聯絡",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.9
+    },
+    {
+      "id": "SCAM-045",
+      "label": "scam",
+      "text": "陌生人傳來一段看似普通的問候與邀約，之後要求私下聯絡",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.9
+    },
+    {
+      "id": "SCAM-046",
+      "label": "scam",
+      "text": "陌生人傳來一段看似普通的問候與邀約，之後要求私下聯絡",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.9
+    },
+    {
+      "id": "SCAM-047",
+      "label": "scam",
+      "text": "陌生人傳來一段看似普通的問候與邀約，之後要求私下聯絡",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.9
+    },
+    {
+      "id": "SCAM-048",
+      "label": "scam",
+      "text": "陌生人傳來一段看似普通的問候與邀約，之後要求私下聯絡",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.9
+    },
+    {
+      "id": "SCAM-049",
+      "label": "scam",
+      "text": "陌生人傳來一段看似普通的問候與邀約，之後要求私下聯絡",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.9
+    },
+    {
+      "id": "SCAM-050",
+      "label": "scam",
+      "text": "陌生人傳來一段看似普通的問候與邀約，之後要求私下聯絡",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.9
+    },
+    {
+      "id": "BENIGN-001",
+      "label": "benign",
+      "text": "提醒您本月帳單已出爐，可至官方 App 查詢",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-002",
+      "label": "benign",
+      "text": "公司下週一舉行例行會議，請準時出席",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-003",
+      "label": "benign",
+      "text": "您的包裹已送達管理室，請有空領取",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-004",
+      "label": "benign",
+      "text": "銀行公告：請勿向任何人提供 OTP 驗證碼",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-005",
+      "label": "benign",
+      "text": "本期信用卡帳單已結帳，詳情請登入官方網站",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-006",
+      "label": "benign",
+      "text": "學校通知家長會於週五下午舉行",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-007",
+      "label": "benign",
+      "text": "客服提醒：如接到陌生電話請勿提供個資",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-008",
+      "label": "benign",
+      "text": "今日天氣炎熱，外出請記得補充水分",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-009",
+      "label": "benign",
+      "text": "您的預約已完成，請依通知時間前往",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-010",
+      "label": "benign",
+      "text": "本月薪資已入帳，請確認明細",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-011",
+      "label": "benign",
+      "text": "提醒您本月帳單已出爐，可至官方 App 查詢",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-012",
+      "label": "benign",
+      "text": "公司下週一舉行例行會議，請準時出席",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-013",
+      "label": "benign",
+      "text": "您的包裹已送達管理室，請有空領取",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-014",
+      "label": "benign",
+      "text": "銀行公告：請勿向任何人提供 OTP 驗證碼",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-015",
+      "label": "benign",
+      "text": "本期信用卡帳單已結帳，詳情請登入官方網站",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-016",
+      "label": "benign",
+      "text": "學校通知家長會於週五下午舉行",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-017",
+      "label": "benign",
+      "text": "客服提醒：如接到陌生電話請勿提供個資",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-018",
+      "label": "benign",
+      "text": "今日天氣炎熱，外出請記得補充水分",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-019",
+      "label": "benign",
+      "text": "您的預約已完成，請依通知時間前往",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-020",
+      "label": "benign",
+      "text": "本月薪資已入帳，請確認明細",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-021",
+      "label": "benign",
+      "text": "提醒您本月帳單已出爐，可至官方 App 查詢",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-022",
+      "label": "benign",
+      "text": "公司下週一舉行例行會議，請準時出席",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-023",
+      "label": "benign",
+      "text": "您的包裹已送達管理室，請有空領取",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-024",
+      "label": "benign",
+      "text": "銀行公告：請勿向任何人提供 OTP 驗證碼",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-025",
+      "label": "benign",
+      "text": "本期信用卡帳單已結帳，詳情請登入官方網站",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-026",
+      "label": "benign",
+      "text": "學校通知家長會於週五下午舉行",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-027",
+      "label": "benign",
+      "text": "客服提醒：如接到陌生電話請勿提供個資",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-028",
+      "label": "benign",
+      "text": "今日天氣炎熱，外出請記得補充水分",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-029",
+      "label": "benign",
+      "text": "您的預約已完成，請依通知時間前往",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-030",
+      "label": "benign",
+      "text": "本月薪資已入帳，請確認明細",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-031",
+      "label": "benign",
+      "text": "提醒您本月帳單已出爐，可至官方 App 查詢",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-032",
+      "label": "benign",
+      "text": "公司下週一舉行例行會議，請準時出席",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-033",
+      "label": "benign",
+      "text": "您的包裹已送達管理室，請有空領取",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-034",
+      "label": "benign",
+      "text": "銀行公告：請勿向任何人提供 OTP 驗證碼",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-035",
+      "label": "benign",
+      "text": "本期信用卡帳單已結帳，詳情請登入官方網站",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-036",
+      "label": "benign",
+      "text": "學校通知家長會於週五下午舉行",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-037",
+      "label": "benign",
+      "text": "客服提醒：如接到陌生電話請勿提供個資",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-038",
+      "label": "benign",
+      "text": "今日天氣炎熱，外出請記得補充水分",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-039",
+      "label": "benign",
+      "text": "您的預約已完成，請依通知時間前往",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-040",
+      "label": "benign",
+      "text": "本月薪資已入帳，請確認明細",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-041",
+      "label": "benign",
+      "text": "提醒您本月帳單已出爐，可至官方 App 查詢",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-042",
+      "label": "benign",
+      "text": "公司下週一舉行例行會議，請準時出席",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-043",
+      "label": "benign",
+      "text": "您的包裹已送達管理室，請有空領取",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-044",
+      "label": "benign",
+      "text": "銀行公告：請勿向任何人提供 OTP 驗證碼",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-045",
+      "label": "benign",
+      "text": "本期信用卡帳單已結帳，詳情請登入官方網站",
+      "in_165": false,
+      "age_days": null,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-046",
+      "label": "benign",
+      "text": "公司網站剛改版，請使用新的內部入口查閱公告",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-047",
+      "label": "benign",
+      "text": "公司網站剛改版，請使用新的內部入口查閱公告",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-048",
+      "label": "benign",
+      "text": "公司網站剛改版，請使用新的內部入口查閱公告",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-049",
+      "label": "benign",
+      "text": "公司網站剛改版，請使用新的內部入口查閱公告",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.05
+    },
+    {
+      "id": "BENIGN-050",
+      "label": "benign",
+      "text": "公司網站剛改版，請使用新的內部入口查閱公告",
+      "in_165": false,
+      "age_days": 10,
+      "ai_confidence": 0.05
+    }
+  ]
+}
