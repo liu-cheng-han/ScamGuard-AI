@@ -14,7 +14,7 @@ def test_new_domain_plus_keyword_is_red():
         age_days=10,
         ai_res={"scam_confidence": 0.5},
     )
-    # 45 (新網域) + 35 (關鍵字) + 20 (AI信心0.5*40) = 100
+    # 45 (新網域) + 35 (關鍵字) + 25 (AI信心0.5*50) = 105，封頂 100
     assert result["score"] == 100
     assert result["light"] == "RED"
 
