@@ -33,7 +33,7 @@
 3. 群組成員確認同意後，在群組輸入「啟用守護圈」。
 4. 停用時輸入「關閉守護圈」；Bot 收到 LINE leave 事件也會自動停用該群組。
 5. 只有已啟用的群組會收到紅燈警報；警報摘要會寫入資料庫。
-6. 開啟 `https://<Render 網域>/dashboard`，輸入 `DASHBOARD_ACCESS_TOKEN` 查看近期警報。
+6. 開啟 Bot 回覆的儀表板網址，輸入該群組專屬存取碼查看警報。每個群組的存取碼獨立；重新啟用會輪替存取碼，停用群組會撤銷存取權。
 
 注意：LINE 群組訊息會被分享給該群組所有成員。啟用前請先取得群組成員共識。儀表板目前採單一管理存取碼，請勿公開分享。
 
@@ -76,7 +76,7 @@ flake8 app tests --max-line-length=120
 - `GET /health/ready`：就緒狀態。
 - `POST /webhook`：LINE Webhook。
 - `GET /dashboard`：React 家庭守護圈儀表板。
-- `GET /dashboard/alerts`：需 `Authorization: Bearer <DASHBOARD_ACCESS_TOKEN>`。
+- `GET /dashboard/alerts`：需 `Authorization: Bearer <該群組專屬存取碼>`。
 
 ## 資安限制
 
