@@ -63,12 +63,15 @@ cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-## 測試
+## 測試與評估
 
 ```bash
 pytest -v
 flake8 app tests --max-line-length=120
+python -m app.evaluate_dataset
 ```
+
+Repository 內含 100 筆合成診斷資料，用於確認評估流程與找出規則弱點；它不是 100 筆真實使用者資料，也不能代表正式召回率或誤判率。評估輸出的延遲只計算本機風險評分函式，不包含 Gemini、LINE、WHOIS 與網路耗時。正式指標仍需由團隊人工標註、去識別化的真實測試集及正式部署量測。
 
 ## 主要路由
 
