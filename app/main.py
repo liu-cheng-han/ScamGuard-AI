@@ -21,7 +21,7 @@ from app.privacy_mask import mask_pii
 from app.gemini_client import call_gemini
 from app.risk_engine import evaluate_scam_risk
 from app.line_reply import build_flex_card, reply_line
-from app.dashboard_feed import push_alert_to_family, get_recent_alerts
+from app.family_guard import (\n    activate_group, deactivate_group, get_alerts, is_group_enabled,\n    push_alert_to_family,\n)
 
 logger = logging.getLogger(__name__)
 
@@ -147,7 +147,7 @@ async def process_scam_pipeline(event: dict):
         raise
 
 
-def download_line_image(message_id: str) -> tuple[bytes, str]:
+async def process_group_join(event: dict):\n    source = event.get("source") or {}\n    group_id = source.get("groupId") or source.get("roomId")\n    reply_token = event.get("replyToken", "")\n    if group_id and reply_token:\n        text = (\n            "👋 ScamGuard AI 家庭守護圈已加入本群組。\\n"\n            "為避免未經同意通知全體成員，目前預設未啟用。\\n"\n            "群組成員確認同意接收高風險警報後，請在群組輸入「啟用守護圈」。\\n"\n            "停用請輸入「關閉守護圈」。"\n        )\n        await run_in_threadpool(reply_line, reply_token, {"type": "text", "text": text})\n\n\nasync def process_group_activation(event: dict):\n    source = event.get("source") or {}\n    group_id = source.get("groupId") or source.get("roomId")\n    if group_id:\n        await run_in_threadpool(activate_group, group_id)\n    await run_in_threadpool(\n        reply_line, event.get("replyToken", ""),\n        {"type": "text", "text": "✅ 家庭守護圈已啟用。本群組成員將收到系統判定為高風險的警報；請勿在群組分享身分證、帳號或驗證碼。"},\n    )\n\n\nasync def process_group_deactivation(event: dict):\n    source = event.get("source") or {}\n    group_id = source.get("groupId") or source.get("roomId")\n    if group_id:\n        await run_in_threadpool(deactivate_group, group_id)\n    await run_in_threadpool(\n        reply_line, event.get("replyToken", ""),\n        {"type": "text", "text": "家庭守護圈已停用，本群組不再接收高風險警報。"},\n    )\n\n\ndef download_line_image(message_id: str) -> tuple[bytes, str]:
     """透過 LINE Content API 下載圖片，限制大小並只接受常見安全圖片格式。"""
     token = os.getenv("LINE_CHANNEL_ACCESS_TOKEN", "")
     if not token:
