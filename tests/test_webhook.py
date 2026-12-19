@@ -78,6 +78,57 @@ def test_webhook_queues_line_text_event(monkeypatch):
     )
 
     assert response.status_code == 200
-    assert response.json() == {"status": "accepted", "queued": 1}
-    assert len(queued) == 1
+    assert response.json() == {"status": "accepted", "queued": 2}
+    assert len(queued) == 2
     assert queued[0]["message"]["text"] == "可疑訊息"
+    assert queued[1]["message"]["type"] == "image"
+
+
+def test_webhook_queues_group_join_and_leave(monkeypatch):
+    secret = "test-secret"
+    monkeypatch.setenv("LINE_CHANNEL_SECRET", secret)
+    queued = []
+
+    async def fake_join(event):
+        queued.append(event)
+
+    monkeypatch.setattr(main, "process_group_join", fake_join)
+    payload = {
+        "events": [
+            {
+                "type": "join",
+                "replyToken": "join-token",
+                "source": {"type": "group", "groupId": "C-family"},
+            },
+            {
+                "type": "leave",
+                "source": {"type": "group", "groupId": "C-family"},
+            },
+        ]
+    }
+    body = json.dumps(payload).encode()
+    response = TestClient(main.app).post(
+        "/webhook",
+        content=body,
+        headers={"X-Line-Signature": _signature(body, secret)},
+    )
+    assert response.status_code == 200
+    assert response.json()["queued"] == 1
+    assert queued[0]["type"] == "join"
+
+
+def test_dashboard_requires_bearer_token(monkeypatch):
+    monkeypatch.setenv("DASHBOARD_ACCESS_TOKEN", "test-dashboard-secret")
+    client = TestClient(main.app)
+    assert client.get("/dashboard/alerts").status_code == 401
+    response = client.get(
+        "/dashboard/alerts",
+        headers={"Authorization": "Bearer test-dashboard-secret"},
+    )
+    assert response.status_code == 200
+
+
+def test_dashboard_page_is_served():
+    response = TestClient(main.app).get("/dashboard")
+    assert response.status_code == 200
+    assert "家庭守護圈" in response.text
