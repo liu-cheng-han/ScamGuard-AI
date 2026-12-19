@@ -25,7 +25,7 @@ def evaluate_scam_risk(text: str, in_165: bool, age_days: int | None, ai_res: di
     if re.search(SCAM_KEYWORDS, text):
         score += 35
 
-    score += int(ai_res.get("scam_confidence", 0.0) * 40)
+    score += int(ai_res.get("scam_confidence", 0.0) * 50)
 
     final = min(score, 100)
     light = "RED" if final >= 70 else ("YELLOW" if final >= 40 else "GREEN")
