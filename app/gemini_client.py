@@ -76,7 +76,7 @@ def _is_retryable_error(exc: Exception) -> bool:
     )
 
 
-def _generate_with_fallback(client, primary_model: str, prompt: str) -> dict:
+def _generate_with_fallback(client, primary_model: str, prompt) -> dict:
     """主要模型最多呼叫三次；失敗後改用備援模型一次。"""
     last_error = None
 
@@ -138,7 +138,7 @@ def _generate_with_fallback(client, primary_model: str, prompt: str) -> dict:
         raise
 
 
-def call_gemini(text: str) -> dict:
+def call_gemini(text: str, image_bytes: bytes | None = None, mime_type: str = "image/jpeg") -> dict:
     """
     回傳格式: {"scam_confidence": 0.0~1.0, "reasons": [str, ...]}。
     Gemini 服務暫時異常時自動重試及切換模型，最後才安全降級。
@@ -168,7 +168,10 @@ def call_gemini(text: str) -> dict:
             '{"scam_confidence": 0.0, "reasons": ["原因一"]}\n\n'
             f"訊息內容：{text}"
         )
-        return _generate_with_fallback(client, model_name, prompt)
+        contents = prompt
+        if image_bytes:
+            contents = [prompt, types.Part.from_bytes(data=image_bytes, mime_type=mime_type)]
+        return _generate_with_fallback(client, model_name, contents)
     except Exception as exc:
         logger.error(
             "Gemini API 呼叫失敗（%s）：%s",
