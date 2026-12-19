@@ -38,3 +38,14 @@ def test_false_positive_rate_guard():
         ai_res={"scam_confidence": 0.1},
     )
     assert result["light"] != "RED"
+
+
+def test_high_ai_confidence_flags_subtle_scam_as_yellow():
+    result = evaluate_scam_risk(
+        "陌生人以一般問候開場，接著要求私下聯絡",
+        in_165=False,
+        age_days=None,
+        ai_res={"scam_confidence": 0.9},
+    )
+    assert result["score"] == 45
+    assert result["light"] == "YELLOW"
